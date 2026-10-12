@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FNF.Launcher.Avalonia.Views.AboutWindow"
+        Title="Acerca de" Width="520" Height="420" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" Margin="16">
+            <TextBlock x:Name="AboutText" TextWrapping="Wrap" FontSize="13"/>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16">
+            <Button Content="OK" Classes="accent" MinWidth="90" Click="OnOk"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FNF.Launcher.Avalonia.Views.DownloadWindow"
+        Title="Instalando engine" Width="460" Height="190" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <StackPanel Margin="16" Spacing="10">
+        <TextBlock x:Name="TitleText" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+        <ProgressBar x:Name="ProgressBar" MinHeight="18" Maximum="100" Minimum="0"/>
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontSize="12" Opacity="0.8"/>
+        <Button x:Name="CancelButton" Content="Cancelar" HorizontalAlignment="Right" MinWidth="90"/>
+    </StackPanel>
+</Window>

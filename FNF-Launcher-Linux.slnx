@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FNF.Launcher.Avalonia/FNF.Launcher.Avalonia.csproj" />
+    <Project Path="src/FNF.Launcher.Core/FNF.Launcher.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FNF.Launcher.Core.Tests/FNF.Launcher.Core.Tests.csproj" />
+  </Folder>
+</Solution>

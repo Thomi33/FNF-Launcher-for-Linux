@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:FNF.Launcher.Avalonia.Views"
+        x:Class="FNF.Launcher.Avalonia.Views.NewInstanceWindow"
+        Title="Nueva instancia" Width="430" Height="560" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+        <StackPanel Grid.Row="0" Spacing="8">
+            <TextBlock Text="Nombre de la instancia:"/>
+            <TextBox x:Name="NameBox" PlaceholderText="Mi instancia" />
+        </StackPanel>
+
+        <ListBox x:Name="EngineList" Grid.Row="1" Margin="0,12,0,0" SelectionMode="Single">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="views:EngineListItem">
+                    <StackPanel Margin="4,3" Spacing="2">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Note}" FontSize="11" Opacity="0.7" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="CreateButton" Content="Crear" Classes="accent" MinWidth="90"/>
+            <Button x:Name="CancelButton" Content="Cancelar" MinWidth="90"/>
+        </StackPanel>
+    </Grid>
+</Window>

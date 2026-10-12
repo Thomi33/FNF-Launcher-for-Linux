@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FNF.Launcher.Avalonia.Views.SettingsWindow"
+        Title="Ajustes" Width="420" Height="360" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <StackPanel Margin="16" Spacing="10">
+        <TextBlock Text="Tema:" FontWeight="SemiBold"/>
+        <RadioButton x:Name="SystemTheme" Content="Seguir al sistema"/>
+        <RadioButton x:Name="DarkTheme" Content="Oscuro"/>
+        <RadioButton x:Name="LightTheme" Content="Claro"/>
+        <Separator Height="1"/>
+        <TextBlock Text="Carpeta de instancias:" FontWeight="SemiBold"/>
+        <TextBlock x:Name="InstancesPathText" TextWrapping="Wrap" FontSize="12" Opacity="0.8"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+            <Button x:Name="OpenConfigButton" Content="Abrir carpeta de config"/>
+            <Button x:Name="DoneButton" Content="Listo" Classes="accent" MinWidth="90"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
