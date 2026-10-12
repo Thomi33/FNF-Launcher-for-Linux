@@ -6,4 +6,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/FNF.Launcher.Core.Tests/FNF.Launcher.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/FNF.Launcher.E2eHarness/FNF.Launcher.E2eHarness.csproj" />
+  </Folder>
 </Solution>
