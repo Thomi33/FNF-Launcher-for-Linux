@@ -1,0 +1,56 @@
+# Maintainer: Thomi <thomasdavila2009@gmail.com>
+#
+# PKGBUILD de fnf-launcher-linux (AUR) — port nativo a Linux del FNF Launcher.
+# PUBLICACIÓN PENDIENTE: no publicar este paquete hasta que el autor original
+# autorice el port (ver NOTICE.md del repositorio).
+#
+# Al taggear v$pkgver en GitHub:
+#   1) publicar $pkgname-v$pkgver-source.tar.gz junto al release (git archive),
+#   2) regenerar sha256sums con `makepkg -g` o `updpkgsums`,
+#   3) recién entonces subir a AUR.
+
+pkgname=fnf-launcher-linux
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Launcher de engines de Friday Night Funkin': instancias, descargas y ejecución nativa en Linux (sin Wine)"
+arch=('x86_64')
+url='https://github.com/Thomi33/fnf-launcher-linux'
+license=('MIT')
+depends=('dotnet-runtime')
+makedepends=('dotnet-sdk')
+options=('!strip')
+source=("$pkgname-v$pkgver-source.tar.gz::https://github.com/Thomi33/$pkgname/releases/download/v$pkgver/$pkgname-v$pkgver-source.tar.gz")
+# REEMPLAZAR tras publicar el tarball del release (makepkg -g). El valor actual
+# es inválido a propósito para que el paquete no se construya con sums falsas.
+sha256sums=('REEMPLAZAR-AL-PUBLICAR-EL-RELEASE')
+
+build() {
+  cd "$srcdir/$pkgname-v$pkgver"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1
+  export DOTNET_NOLOGO=1
+  dotnet publish src/FNF.Launcher.Avalonia/FNF.Launcher.Avalonia.csproj \
+    -c Release --self-contained false \
+    -p:Version="$pkgver" \
+    -o build-output
+}
+
+package() {
+  cd "$srcdir/$pkgname-v$pkgver"
+
+  install -dm755 "$pkgdir/usr/lib/$pkgname"
+  cp -a build-output/. "$pkgdir/usr/lib/$pkgname/"
+
+  # Wrapper: ejecuta el runtime del sistema (dotnet-runtime en [extra]).
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/fnf-launcher" <<EOF
+#!/usr/bin/bash
+exec dotnet /usr/lib/$pkgname/fnf-launcher.dll "\\\$@"
+EOF
+
+  install -Dm644 packaging/fnf-launcher.desktop "$pkgdir/usr/share/applications/fnf-launcher.desktop"
+  for size in 48 64 128 256; do
+    install -Dm644 "packaging/icons/$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/fnf-launcher.png"
+  done
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 NOTICE.md "$pkgdir/usr/share/licenses/$pkgname/NOTICE.md"
+}

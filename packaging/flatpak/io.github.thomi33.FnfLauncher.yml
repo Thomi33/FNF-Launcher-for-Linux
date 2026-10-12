@@ -1,0 +1,68 @@
+# Manifiesto Flatpak EXPERIMENTAL — FNF Launcher Linux
+# =====================================================
+# Estado (12/10/2026): ESQUELETO SIN PROBAR. Antes de construir se necesita:
+#   1) Completar versión + sha256 del SDK oficial de .NET (módulo dotnet-sdk),
+#      verificándolos en https://dotnet.microsoft.com/download/dotnet/10.0
+#   2) Instalar flatpak-builder (está en [extra] de Arch).
+#   3) Definir el app-id definitivo (debe coincidir con el repositorio publicado).
+#
+# NOTA DE POLÍTICA (auditoría §7.3): la función central de esta app es descargar
+# y ejecutar engines de terceros DENTRO del sandbox. Existe precedente (Prism
+# Launcher descarga y ejecuta Java/Minecraft), pero la revisión de Flathub NO
+# está garantizada. Los engines y sus datos viven dentro del sandbox
+# (~/.var/app/io.github.thomi33.FnfLauncher/) o donde el usuario les dé permiso.
+
+app-id: io.github.thomi33.FnfLauncher
+runtime: org.freedesktop.Platform
+runtime-version: "24.08"
+sdk: org.freedesktop.Sdk
+command: fnf-launcher
+
+finish-args:
+  - --share=ipc          # X11/shm
+  - --socket=wayland     # renderizado Wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio  # audio de los engines
+  - --device=dri         # GPU de los engines
+  - --share=network      # API de GitHub + descarga de engines
+  # Los engines se ejecutan dentro del sandbox con acceso a los datos de la app.
+  # Si se prefiere una carpeta visible en el home (p. ej. ~/Games), el usuario
+  # puede agregar: flatpak override --filesystem=~/Games
+
+modules:
+  # SDK oficial de .NET como módulo de build (patrón estándar de apps .NET
+  # en Flathub). COMPLETAR versión y sha256 antes de construir.
+  - name: dotnet-sdk
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/dotnet
+      - cp -a dotnet-sdk/* /app/lib/dotnet/
+    sources:
+      - type: archive
+        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/COMPLETAR-VERSIÓN/dotnet-sdk-COMPLETAR-VERSIÓN-linux-x64.tar.gz
+        sha256: COMPLETAR-SHA256
+        dest: dotnet-sdk
+
+  - name: fnf-launcher
+    buildsystem: simple
+    build-commands:
+      - export PATH=/app/lib/dotnet:$PATH
+      - export DOTNET_CLI_TELEMETRY_OPTOUT=1
+      - export DOTNET_NOLOGO=1
+      # Publish self-contained dentro del sandbox para no depender del runtime del host
+      - dotnet publish src/FNF.Launcher.Avalonia/FNF.Launcher.Avalonia.csproj
+        -c Release -r linux-x64 --self-contained true
+        -p:Version=0.1.0
+        -o /app/lib/fnf-launcher
+      - |
+        printf '%s\n' '#!/bin/bash' 'exec /app/lib/fnf-launcher/fnf-launcher "$@"' > /app/bin/fnf-launcher
+      - chmod +x /app/bin/fnf-launcher
+      - install -Dm644 packaging/fnf-launcher.desktop /app/share/applications/io.github.thomi33.FnfLauncher.desktop
+      - sed -i 's/^Icon=fnf-launcher$/Icon=io.github.thomi33.FnfLauncher/' /app/share/applications/io.github.thomi33.FnfLauncher.desktop
+      - sed -i 's/^Exec=fnf-launcher$/Exec=fnf-launcher/' /app/share/applications/io.github.thomi33.FnfLauncher.desktop
+      - install -Dm644 packaging/icons/256.png /app/share/icons/hicolor/256x256/apps/io.github.thomi33.FnfLauncher.png
+    sources:
+      - type: archive
+        # Tarball del release cuando el repositorio se publique.
+        url: https://github.com/Thomi33/fnf-launcher-linux/releases/download/v0.1.0/fnf-launcher-linux-v0.1.0-source.tar.gz
+        sha256: COMPLETAR-SHA256

@@ -7,6 +7,10 @@
     <Nullable>enable</Nullable>
     <RootNamespace>FNF.Launcher.Avalonia</RootNamespace>
     <AssemblyName>fnf-launcher</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>FNF Launcher Linux</Product>
+    <Authors>Thomi</Authors>
+    <Description>Port nativo a Linux de FNF Launcher: gestor de instancias y descargas de engines de Friday Night Funkin' (sin Wine)</Description>
   </PropertyGroup>
 
   <ItemGroup>

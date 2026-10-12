@@ -15,7 +15,7 @@ public static class AssetSelector
     {
         if (assets.Count == 0)
             throw new AssetSelectionException(
-                $"La última release de '{engine.DisplayName}' no tiene assets descargables. Reintenta más tarde o elige otro engine.");
+                $"La última release de {engine.DisplayName} no tiene assets descargables. Reintenta más tarde o elige otro engine.");
 
         if (engine.AssetIndexOverride is int index)
         {
@@ -39,7 +39,7 @@ public static class AssetSelector
         }
 
         throw new AssetSelectionException(
-            $"No se encontró un asset Linux en la última release de '{engine.DisplayName}'. Assets disponibles: {string.Join(", ", assets.Select(a => a.Name))}");
+            $"No se encontró un asset Linux en la última release de {engine.DisplayName}. Assets disponibles: {string.Join(", ", assets.Select(a => a.Name))}");
     }
 
     private static SelectedAsset ToSelected(ReleaseAssetInfo asset) =>
