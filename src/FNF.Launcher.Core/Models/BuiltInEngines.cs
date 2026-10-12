@@ -23,7 +23,7 @@ public static class BuiltInEngines
             LinuxAssetPatterns = [@"linux.*universal", @"universal.*linux", "linux"],
             AssetExclusions = ["windows", "macos", "mac", "android", "ios", "html5", "web"],
             ExecutableHints = ["funkin"],
-            Notes = "VSlice de Funkin' Crew. Si la release más reciente no trae assets, la instalación fallará con un error claro (situación actual de v0.8.6)."
+            NoteKey = "engine.note.funkin"
         },
         new()
         {
@@ -42,7 +42,7 @@ public static class BuiltInEngines
             SourceKind = EngineSourceKind.DirectUrl,
             DirectArtifactUrl = "https://nightly.link/CodenameCrew/CodenameEngine/workflows/linux/main/Codename%20Engine.zip",
             ExecutableHints = ["CodenameEngine"],
-            Notes = "Nightly Linux del workflow oficial 'linux' de CodenameEngine."
+            NoteKey = "engine.note.codename"
         },
         new()
         {
@@ -81,7 +81,7 @@ public static class BuiltInEngines
             RepoOwner = "KadeDev",
             RepoName = "Kade-Engine",
             IsLinuxSupported = false,
-            Notes = "Upstream no publica builds Linux (solo Windows). Listado como referencia; la instalación está deshabilitada."
+            NoteKey = "engine.note.kade"
         },
         new()
         {
@@ -90,7 +90,7 @@ public static class BuiltInEngines
             RepoOwner = "ThatRozebudDude",
             RepoName = "FPS-Plus-Public",
             IsLinuxSupported = false,
-            Notes = "Upstream publica un único archivo (Windows). Listado como referencia; la instalación está deshabilitada."
+            NoteKey = "engine.note.fps_plus"
         },
         new()
         {
@@ -99,7 +99,7 @@ public static class BuiltInEngines
             RepoOwner = "UmbratheUmbreon",
             RepoName = "PublicDenpaEngine",
             IsLinuxSupported = false,
-            Notes = "El repositorio upstream no tiene release 'latest' en GitHub actualmente. Listado como referencia; la instalación está deshabilitada."
+            NoteKey = "engine.note.denpa"
         }
     ];
 }

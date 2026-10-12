@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using FNF.Launcher.Avalonia.Dialogs;
 using FNF.Launcher.Models;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Avalonia.Views;
 
@@ -16,6 +17,13 @@ public partial class NewInstanceWindow : Window
     public NewInstanceWindow(IReadOnlyList<EngineDefinition> engines)
     {
         InitializeComponent();
+
+        Title = Loc.L("new.title");
+        NameLabel.Text = Loc.L("new.name_label");
+        NameBox.PlaceholderText = Loc.L("new.name_placeholder");
+        CreateButton.Content = Loc.L("new.create");
+        CancelButton.Content = Loc.L("common.cancel");
+
         var items = engines.Select(e => new EngineListItem(e.DisplayName, BuildNote(e), e)).ToList();
         EngineList.ItemsSource = items;
         CreateButton.Click += OnCreate;
@@ -24,10 +32,10 @@ public partial class NewInstanceWindow : Window
 
     private static string BuildNote(EngineDefinition engine) => engine switch
     {
-        { IsCustom: true } => "Engine custom",
-        { IsLinuxSupported: false } => "⚠ " + (engine.Notes ?? "Sin build Linux"),
-        { Notes: not null, RepoOwner: not null } => engine.Notes,
-        { RepoOwner: not null } => $"github.com/{engine.RepoOwner}/{engine.RepoName}",
+        { IsCustom: true } => Loc.L("new.custom_engine"),
+        { IsLinuxSupported: false } => "⚠ " + (engine.NoteKey is { } key ? Loc.L(key) : Loc.L("err.unsupported_engine_generic")),
+        { NoteKey: not null } => Loc.L(engine.NoteKey!),
+        { RepoOwner: not null } => Loc.L("new.github_repo", engine.RepoOwner, engine.RepoName),
         _ => ""
     };
 
@@ -36,12 +44,12 @@ public partial class NewInstanceWindow : Window
         var name = NameBox.Text?.Trim();
         if (string.IsNullOrEmpty(name))
         {
-            _ = Dialog.Alert(this, "Falta el nombre", "Necesitás un nombre para la instancia.");
+            _ = Dialog.Alert(this, Loc.L("new.missing_name"), Loc.L("new.missing_name_msg"));
             return;
         }
         if (EngineList.SelectedItem is not EngineListItem selected)
         {
-            _ = Dialog.Alert(this, "Elegí un engine", "Necesitás elegir el engine de la lista.");
+            _ = Dialog.Alert(this, Loc.L("new.pick_engine"), Loc.L("new.pick_engine_msg"));
             return;
         }
         Result = (name, selected.Engine);

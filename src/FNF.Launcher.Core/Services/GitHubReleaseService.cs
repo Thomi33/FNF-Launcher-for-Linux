@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FNF.Launcher.Models;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Services;
 
@@ -31,27 +32,27 @@ public sealed class GitHubReleaseService : IDisposable
         if (engine.SourceKind == EngineSourceKind.DirectUrl)
         {
             var url = engine.DirectArtifactUrl
-                      ?? throw new EngineSourceException($"El engine custom '{engine.DisplayName}' no tiene URL configurada.");
+                      ?? throw new EngineSourceException(Loc.L("err.custom_no_url", engine.DisplayName));
             var name = TryGetFileName(url) ?? "artifact.zip";
             var asset = new ReleaseAssetInfo(name, url, null, 0);
             return new GitHubReleaseInfo("(nightly)", $"Artefacto: {name}", new SelectedAsset(asset, url, null));
         }
 
         if (engine.RepoOwner is null || engine.RepoName is null)
-            throw new EngineSourceException($"El engine '{engine.DisplayName}' no tiene repositorio de GitHub configurado.");
+            throw new EngineSourceException(Loc.L("err.no_repo", engine.DisplayName));
 
         var apiUrl = $"repos/{Uri.EscapeDataString(engine.RepoOwner)}/{Uri.EscapeDataString(engine.RepoName)}/releases/latest";
         using var response = await _http.GetAsync(apiUrl, ct);
         if (response.StatusCode == HttpStatusCode.NotFound)
             throw new EngineSourceException(
-                $"'{engine.RepoOwner}/{engine.RepoName}' no tiene una release 'latest' en GitHub " +
-                "(el repositorio pudo moverse o eliminarse, o no tiene releases estables).");
+                Loc.L("err.no_latest_release", engine.RepoOwner, engine.RepoName));
         if (!response.IsSuccessStatusCode)
-            throw new EngineSourceException($"Error de la API de GitHub ({(int)response.StatusCode}) consultando '{engine.RepoOwner}/{engine.RepoName}'.");
+            throw new EngineSourceException(
+                Loc.L("err.github_api", (int)response.StatusCode, engine.RepoOwner, engine.RepoName));
 
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         var dto = await JsonSerializer.DeserializeAsync<GitHubReleaseDto>(stream, JsonOptions, ct)
-                  ?? throw new EngineSourceException($"Respuesta vacía de la API de GitHub para '{engine.RepoOwner}/{engine.RepoName}'.");
+                  ?? throw new EngineSourceException(Loc.L("err.empty_response", engine.RepoOwner, engine.RepoName));
 
         var assets = (dto.Assets ?? [])
             .Select(a => new ReleaseAssetInfo(

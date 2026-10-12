@@ -23,6 +23,8 @@ de itsoutchy: gestor de instancias y descargador de engines de *Friday Night Fun
   cabecera `\x7fELF`, aplica el bit de ejecución) y lo ejecuta con el
   working directory correcto.
 - **Mods**: instala `.fnf`/`.zip`/`.7z`/`.rar` en la carpeta `mods/` del engine.
+- **Idiomas**: **español e inglés** — Ajustes → Idioma (Sistema / Español / English);
+  incluye los mensajes de error del núcleo, no solo la interfaz.
 - **Engines custom**: archivos `key=value` en `~/.config/fnf-launcher/engines/`
   (compatible con el formato original + campo nuevo `assetPattern`, más robusto
   que `platformNum`).
@@ -70,5 +72,17 @@ instancías legacy se migran automáticamente.
 - [x] Núcleo: instancias, descarga, extracción, lanzamiento
 - [x] UI Avalonia (lista, nueva instancia, progreso, ajustes, about)
 - [x] Tests xUnit del Core
-- [ ] Empaquetado: `.tar.gz`, AUR (`PKGBUILD`), AppImage, Flatpak experimental
+- [x] Empaquetado: `.tar.gz`, AUR (`PKGBUILD`), AppImage, Flatpak experimental
 - [ ] Publicación (bloqueada hasta la licencia del autor original)
+
+## English (summary)
+
+**FNF Launcher Linux** is a native Linux port (no Wine) of itsoutchy's
+[FNF Launcher](https://github.com/itsoutchy-projects/FNF-Launcher): it manages
+Friday Night Funkin' engine instances and downloads the **Linux builds** of
+each engine straight from GitHub — with sha256 verification, safe extraction
+and no fragile asset indices. Built with C#/.NET 10 + Avalonia. The UI and all
+core messages are available in **Spanish and English** (Settings → Language).
+
+This repository is private until the original author approves the port
+(see `NOTICE.md`). Own code is under the MIT license.

@@ -19,6 +19,7 @@ public partial class App : Application
     {
         var paths = new XdgPathProvider();
         var settings = new SettingsService(paths.SettingsFile);
+        Loc.SetLanguage(Loc.ResolveEffective(settings.Current.Language));
         ApplyTheme(settings.Current.Theme);
         new MainWindow(paths, settings).Show();
         base.OnFrameworkInitializationCompleted();

@@ -1,6 +1,7 @@
 using System;
 using Avalonia.Controls;
 using FNF.Launcher.Models;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Avalonia.Views;
 
@@ -11,9 +12,10 @@ public partial class DownloadWindow : Window
     public DownloadWindow(string engineName)
     {
         InitializeComponent();
-        TitleText.Text = $"Instalando {engineName}";
+        Title = Loc.L("download.title");
+        TitleText.Text = Loc.L("download.installing", engineName);
         ProgressBar.Value = 0;
-        StatusText.Text = "Preparando…";
+        StatusText.Text = Loc.L("download.preparing");
 
         CancelButton.Click += (_, _) =>
         {
@@ -27,17 +29,17 @@ public partial class DownloadWindow : Window
         if (progress.Phase == InstallPhase.Done)
         {
             ProgressBar.Value = 100;
-            StatusText.Text = "¡Listo!";
+            StatusText.Text = Loc.L("download.done");
             return;
         }
 
         var phase = progress.Phase switch
         {
-            InstallPhase.ResolvingAsset => "Consultando release",
-            InstallPhase.Downloading => "Descargando",
-            InstallPhase.Extracting => "Extrayendo",
-            InstallPhase.ResolvingExecutable => "Localizando ejecutable",
-            _ => "Trabajando"
+            InstallPhase.ResolvingAsset => Loc.L("phase.resolving"),
+            InstallPhase.Downloading => Loc.L("phase.downloading"),
+            InstallPhase.Extracting => Loc.L("phase.extracting"),
+            InstallPhase.ResolvingExecutable => Loc.L("phase.resolving_exe"),
+            _ => Loc.L("phase.working")
         };
         StatusText.Text = $"{phase} — {progress.Message}";
         ProgressBar.Value = progress.Fraction is { } fraction ? Math.Clamp(fraction, 0f, 1f) * 100 : 0;

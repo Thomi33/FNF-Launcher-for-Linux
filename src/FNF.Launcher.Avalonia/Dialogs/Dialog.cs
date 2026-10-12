@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Avalonia.Dialogs;
 
@@ -14,20 +15,20 @@ public static class Dialog
 {
     public static Task Alert(Window owner, string title, string message)
     {
-        var window = new DialogWindow(title, message, null, "OK", showCancel: false, null);
+        var window = new DialogWindow(title, message, null, Loc.L("common.ok"), showCancel: false, null);
         return window.ShowDialog(owner);
     }
 
     public static async Task<bool> Confirm(Window owner, string title, string message)
     {
-        var window = new DialogWindow(title, message, null, "Sí", showCancel: true, "No");
+        var window = new DialogWindow(title, message, null, Loc.L("common.yes"), showCancel: true, Loc.L("common.no"));
         await window.ShowDialog(owner);
         return window.Result;
     }
 
     public static async Task<string?> InputBox(Window owner, string title, string message, string initialText)
     {
-        var window = new DialogWindow(title, message, initialText, "OK", showCancel: true, "Cancelar");
+        var window = new DialogWindow(title, message, initialText, Loc.L("common.ok"), showCancel: true, Loc.L("common.cancel"));
         await window.ShowDialog(owner);
         return window.Result ? window.InputText : null;
     }

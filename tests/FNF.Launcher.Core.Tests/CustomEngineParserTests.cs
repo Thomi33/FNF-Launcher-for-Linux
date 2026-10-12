@@ -1,4 +1,5 @@
 using FNF.Launcher.Models;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Core.Tests;
 
@@ -80,6 +81,6 @@ public class CustomEngineParserTests : IDisposable
     {
         var path = WriteEngine("w.txt", "linea sin igual\nrepo=owner/name\nexecutable=x\n");
         var result = new CustomEngineParser().Parse(path);
-        Assert.Contains(result.Warnings, w => w.Contains("Línea ignorada"));
+        Assert.Contains(result.Warnings, w => w == Loc.L("custom.warn.malformed", "linea sin igual"));
     }
 }

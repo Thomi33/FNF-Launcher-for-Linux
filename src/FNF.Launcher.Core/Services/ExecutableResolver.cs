@@ -1,3 +1,5 @@
+using FNF.Launcher.Util;
+
 namespace FNF.Launcher.Services;
 
 public sealed record ResolvedExecutable(string FullPath, string RelativePath, long SizeBytes);
@@ -44,8 +46,7 @@ public sealed class ExecutableResolver
                 .EnumerateFiles(searchDirectory, "*.exe", SearchOption.AllDirectories)
                 .Any();
             if (hasWindowsExe && throwOnWindowsBuild)
-                throw new InstallException(
-                    "No se encontró un ejecutable Linux, pero sí archivos .exe: es un build Windows del engine, que no puede ejecutarse nativamente en este port.");
+                throw new InstallException(Loc.L("err.windows_build"));
             return null;
         }
 

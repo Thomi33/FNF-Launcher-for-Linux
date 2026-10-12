@@ -66,8 +66,27 @@ public partial class MainWindow : Window
             var catalog = new EngineCatalogService(_paths.CustomEnginesDirectory);
             _ = catalog.GetEngines(); // fuerza el escaneo para poblar Warnings
             if (catalog.Warnings.Count > 0)
-                _ = Dialog.Alert(this, "Engines custom con problemas", string.Join("\n", catalog.Warnings));
+                _ = Dialog.Alert(this, Loc.L("catalog.warn_title"), string.Join("\n", catalog.Warnings));
         };
+
+        ApplyTexts();
+    }
+
+    /// <summary>Aplica los textos localizados a los controles estáticos de la ventana.</summary>
+    private void ApplyTexts()
+    {
+        NewInstanceButton.Content = Loc.L("main.new_instance");
+        AddExistingButton.Content = Loc.L("main.import_existing");
+        RefreshButton.Content = "↻";
+        SettingsButton.Content = Loc.L("main.settings");
+        AboutButton.Content = Loc.L("main.about");
+        SelectedNameText.Text = Loc.L("main.selected_none");
+        RunButton.Content = Loc.L("main.run");
+        ShowFolderButton.Content = Loc.L("main.show_folder");
+        InstallModButton.Content = Loc.L("main.install_mod");
+        DuplicateButton.Content = Loc.L("main.duplicate");
+        RenameButton.Content = Loc.L("main.rename");
+        DeleteButton.Content = Loc.L("main.delete");
     }
 
     protected override void OnClosed(EventArgs e)
@@ -91,11 +110,11 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _ = Dialog.Alert(this, "Error cargando instancias", ex.Message);
+            _ = Dialog.Alert(this, Loc.L("err.load_instances"), ex.Message);
         }
         finally
         {
-            SelectedNameText.Text = "…";
+            SelectedNameText.Text = Loc.L("main.selected_none");
             SetActionButtonsEnabled(false);
         }
     }
@@ -110,7 +129,7 @@ public partial class MainWindow : Window
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         var item = Selected;
-        SelectedNameText.Text = item?.Name ?? "…";
+        SelectedNameText.Text = item?.Name ?? Loc.L("main.selected_none");
         SetActionButtonsEnabled(item is not null);
     }
 
@@ -133,8 +152,9 @@ public partial class MainWindow : Window
 
         if (!result.Engine.IsLinuxSupported)
         {
-            _ = Dialog.Alert(this, "Engine no disponible en Linux",
-                $"{result.Engine.DisplayName}: {result.Engine.Notes ?? "Este engine no publica builds Linux."}");
+            var note = result.Engine.NoteKey is { } noteKey ? Loc.L(noteKey) : Loc.L("err.unsupported_engine_generic");
+            _ = Dialog.Alert(this, Loc.L("err.unsupported_engine_title"),
+                $"{result.Engine.DisplayName}: {note}");
             return;
         }
         await RunInstallAsync(result.Name, result.Engine);
@@ -163,9 +183,9 @@ public partial class MainWindow : Window
         await showing;
 
         if (error is OperationCanceledException)
-            _ = Dialog.Alert(this, "Instalación cancelada", "Se canceló la instalación; no se creó la instancia.");
+            _ = Dialog.Alert(this, Loc.L("install.canceled_title"), Loc.L("install.canceled_msg"));
         else if (error is not null)
-            _ = Dialog.Alert(this, "No se pudo instalar el engine", error.Message);
+            _ = Dialog.Alert(this, Loc.L("err.install_failed_title"), error.Message);
 
         LoadInstances();
     }
@@ -174,19 +194,19 @@ public partial class MainWindow : Window
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Elegí la carpeta de una instalación existente del engine",
+            Title = Loc.L("import.pick_folder"),
             AllowMultiple = false
         });
         if (folders.Count == 0) return;
         var source = folders[0].TryGetLocalPath();
         if (source is null)
         {
-            _ = Dialog.Alert(this, "Importar existente", "No se pudo obtener la ruta de la carpeta elegida.");
+            _ = Dialog.Alert(this, Loc.L("import.title"), Loc.L("import.no_path"));
             return;
         }
 
         var suggested = Path.GetFileName(source.TrimEnd(Path.DirectorySeparatorChar));
-        var name = await Dialog.InputBox(this, "Importar existente", "Nombre de la instancia:", suggested);
+        var name = await Dialog.InputBox(this, Loc.L("import.title"), Loc.L("import.name_label"), suggested);
         if (name is null) return;
 
         try
@@ -196,7 +216,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _ = Dialog.Alert(this, "No se pudo importar", ex.Message);
+            _ = Dialog.Alert(this, Loc.L("err.import_failed_title"), ex.Message);
         }
     }
 
@@ -204,14 +224,14 @@ public partial class MainWindow : Window
     {
         if (Selected is not { } item) return;
         try { _launcher.Start(item.Instance); }
-        catch (Exception ex) { _ = Dialog.Alert(this, "No se pudo ejecutar", ex.Message); }
+        catch (Exception ex) { _ = Dialog.Alert(this, Loc.L("err.run_failed_title"), ex.Message); }
     }
 
     private void ShowSelectedFolder()
     {
         if (Selected is not { } item) return;
         try { _launcher.OpenDirectory(item.Instance.Directory); }
-        catch (Exception ex) { _ = Dialog.Alert(this, "No se pudo abrir la carpeta", ex.Message); }
+        catch (Exception ex) { _ = Dialog.Alert(this, Loc.L("err.open_folder_failed_title"), ex.Message); }
     }
 
     private async void OnInstallMod(object? sender, RoutedEventArgs e)
@@ -219,12 +239,12 @@ public partial class MainWindow : Window
         if (Selected is not { } item) return;
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Elegí el mod a instalar",
+            Title = Loc.L("mod.pick"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Mods y archivos comprimidos") { Patterns = ["*.fnf", "*.zip", "*.7z", "*.rar"] },
-                new FilePickerFileType("Todos los archivos") { Patterns = ["*"] }
+                new FilePickerFileType(Loc.L("mod.filter_name")) { Patterns = ["*.fnf", "*.zip", "*.7z", "*.rar"] },
+                new FilePickerFileType(Loc.L("mod.all_files")) { Patterns = ["*"] }
             ]
         });
         if (files.Count == 0) return;
@@ -234,47 +254,48 @@ public partial class MainWindow : Window
         try
         {
             _instances.InstallMod(item.Instance, path);
-            _ = Dialog.Alert(this, "Mod instalado", "El mod se extrajo en la carpeta mods del engine.");
+            _ = Dialog.Alert(this, Loc.L("mod.installed_title"), Loc.L("mod.installed_msg"));
         }
         catch (Exception ex)
         {
-            _ = Dialog.Alert(this, "No se pudo instalar el mod", ex.Message);
+            _ = Dialog.Alert(this, Loc.L("err.mod_failed_title"), ex.Message);
         }
     }
 
     private async void OnDuplicate(object? sender, RoutedEventArgs e)
     {
         if (Selected is not { } item) return;
-        var name = await Dialog.InputBox(this, "Duplicar instancia",
-            $"Nombre para la copia de '{item.Name}':", $"{item.Name} copy");
+        var name = await Dialog.InputBox(this, Loc.L("dup.title"),
+            Loc.L("dup.label", item.Name), $"{item.Name} {Loc.L("instance.copy")}");
         if (name is null) return;
         try { _instances.Duplicate(item.Name, name); LoadInstances(); }
-        catch (Exception ex) { _ = Dialog.Alert(this, "No se pudo duplicar", ex.Message); }
+        catch (Exception ex) { _ = Dialog.Alert(this, Loc.L("err.duplicate_failed_title"), ex.Message); }
     }
 
     private async void OnRename(object? sender, RoutedEventArgs e)
     {
         if (Selected is not { } item) return;
-        var name = await Dialog.InputBox(this, "Renombrar instancia", "Nuevo nombre:", item.Name);
+        var name = await Dialog.InputBox(this, Loc.L("rename.title"), Loc.L("rename.label"), item.Name);
         if (name is null || name == item.Name) return;
         try { _instances.Rename(item.Name, name); LoadInstances(); }
-        catch (Exception ex) { _ = Dialog.Alert(this, "No se pudo renombrar", ex.Message); }
+        catch (Exception ex) { _ = Dialog.Alert(this, Loc.L("err.rename_failed_title"), ex.Message); }
     }
 
     private async void OnDelete(object? sender, RoutedEventArgs e)
     {
         if (Selected is not { } item) return;
-        var confirmed = await Dialog.Confirm(this, "Eliminar instancia",
-            $"¿Eliminar '{item.Name}' y todos sus archivos?\nSe moverá a la papelera si está disponible.");
+        var confirmed = await Dialog.Confirm(this, Loc.L("del.title"),
+            Loc.L("del.msg", item.Name));
         if (!confirmed) return;
         try { _instances.Delete(item.Name); LoadInstances(); }
-        catch (Exception ex) { _ = Dialog.Alert(this, "No se pudo eliminar", ex.Message); }
+        catch (Exception ex) { _ = Dialog.Alert(this, Loc.L("err.delete_failed_title"), ex.Message); }
     }
 
     private async void OnSettings(object? sender, RoutedEventArgs e)
     {
         var window = new SettingsWindow(_paths, _settings, (App)Application.Current!);
         await window.ShowDialog(this);
+        ApplyTexts(); // pudo cambiar el idioma
         LoadInstances();
     }
 }

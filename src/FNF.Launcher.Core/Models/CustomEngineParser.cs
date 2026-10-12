@@ -1,3 +1,5 @@
+using FNF.Launcher.Util;
+
 namespace FNF.Launcher.Models;
 
 /// <summary>
@@ -22,7 +24,7 @@ public sealed class CustomEngineParser
             var separator = line.IndexOf('=');
             if (separator <= 0)
             {
-                warnings.Add($"Línea ignorada (malformada): {line}");
+                warnings.Add(Loc.L("custom.warn.malformed", line));
                 continue;
             }
             values[line[..separator].Trim()] = line[(separator + 1)..].Trim();
@@ -34,11 +36,11 @@ public sealed class CustomEngineParser
         var hasRepo = values.TryGetValue("repo", out var repo) && repo is { Length: > 0 };
         var hasUrl = values.TryGetValue("url", out var url) && url is { Length: > 0 };
         if (!hasRepo && !hasUrl)
-            throw new CustomEngineException($"El engine custom '{name}' necesita una propiedad 'repo' o 'url'.");
+            throw new CustomEngineException(Loc.L("custom.err.needs_source", name));
 
         values.TryGetValue("executable", out var executable);
         if (executable is not { Length: > 0 })
-            throw new CustomEngineException($"El engine custom '{name}' necesita la propiedad 'executable' (binario del engine, relativo a la instancia).");
+            throw new CustomEngineException(Loc.L("custom.err.needs_exe", name));
 
         int? platformNum = null;
         if (values.TryGetValue("platformNum", out var platformNumRaw) && int.TryParse(platformNumRaw, out var parsedIndex))
@@ -63,9 +65,9 @@ public sealed class CustomEngineParser
                 IsCustom = true
             };
             if (!hasAssetPattern && platformNum is null)
-                warnings.Add("Sin 'assetPattern': se buscará un asset cuyo nombre contenga 'linux'.");
+                warnings.Add(Loc.L("custom.warn.no_pattern"));
             if (platformNum is not null && !hasAssetPattern)
-                warnings.Add("'platformNum' elige por posición y se rompe si upstream reordena la release; prefiera 'assetPattern'.");
+                warnings.Add(Loc.L("custom.warn.platform_num"));
         }
         else
         {
@@ -92,7 +94,7 @@ public sealed class CustomEngineParser
         if (cleaned.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) cleaned = cleaned[..^4];
         var parts = cleaned.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (parts.Length != 2)
-            throw new CustomEngineException($"'repo' debe ser 'owner/name' o una URL de GitHub (obtenido: '{repo}').");
+            throw new CustomEngineException(Loc.L("custom.err.repo_format", repo));
         return (parts[0], parts[1]);
     }
 }

@@ -1,5 +1,6 @@
 using SharpCompress.Archives;
 using SharpCompress.Common;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Services;
 
@@ -16,7 +17,7 @@ public sealed class ExtractionService
         ArgumentNullException.ThrowIfNull(archivePath);
         ArgumentNullException.ThrowIfNull(destinationDirectory);
         if (!File.Exists(archivePath))
-            throw new ExtractionException($"Archivo no encontrado: '{archivePath}'.");
+            throw new ExtractionException(Loc.L("err.archive_missing", archivePath));
 
         var destinationRoot = Path.GetFullPath(destinationDirectory);
         Directory.CreateDirectory(destinationRoot);
@@ -29,7 +30,7 @@ public sealed class ExtractionService
         catch (Exception ex)
         {
             throw new ExtractionException(
-                $"No se pudo abrir '{Path.GetFileName(archivePath)}' como zip/7z/rar: {ex.Message}", ex);
+                Loc.L("err.archive_open", Path.GetFileName(archivePath), ex.Message), ex);
         }
 
         using (archive)
@@ -44,7 +45,7 @@ public sealed class ExtractionService
                 var fullTarget = Path.GetFullPath(Path.Combine(destinationRoot, key));
                 if (!fullTarget.StartsWith(destinationRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal))
                     throw new ExtractionException(
-                        $"Se bloqueó la entrada insegura '{key}' del archivo (apunta fuera del directorio de extracción).");
+                        Loc.L("err.unsafe_entry", key));
             }
 
             // 2) Extraer. SharpCompress valida además los CRC de las entradas cuando hay metadata.
@@ -58,7 +59,7 @@ public sealed class ExtractionService
             }
             catch (Exception ex)
             {
-                throw new ExtractionException($"Error extrayendo '{Path.GetFileName(archivePath)}': {ex.Message}", ex);
+                throw new ExtractionException(Loc.L("err.extract_failed", Path.GetFileName(archivePath), ex.Message), ex);
             }
         }
     }

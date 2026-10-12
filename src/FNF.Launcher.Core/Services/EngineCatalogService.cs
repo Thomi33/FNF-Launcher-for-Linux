@@ -1,4 +1,5 @@
 using FNF.Launcher.Models;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Services;
 
@@ -34,13 +35,13 @@ public sealed class EngineCatalogService
                 }
                 catch (CustomEngineException ex)
                 {
-                    Warnings.Add($"Engine custom '{Path.GetFileName(file)}' omitido: {ex.Message}");
+                    Warnings.Add(Loc.L("catalog.warn_skipped", Path.GetFileName(file), ex.Message));
                 }
             }
         }
         catch (Exception ex)
         {
-            Warnings.Add($"No se pudo leer la carpeta de engines custom: {ex.Message}");
+            Warnings.Add(Loc.L("catalog.warn_scan", ex.Message));
         }
 
         return engines;

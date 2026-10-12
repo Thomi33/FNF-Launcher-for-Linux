@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using FNF.Launcher.Models;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Services;
 
@@ -13,15 +14,13 @@ public sealed class EngineLauncher
     public Process Start(GameInstance instance)
     {
         if (instance.Meta.IsWindowsOnly)
-            throw new EngineLaunchException(
-                "Esta instancia apunta a un ejecutable Windows (.exe) y no puede ejecutarse nativamente en Linux. " +
-                "Este port no usa Wine; instala la versión Linux del engine.");
+            throw new EngineLaunchException(Loc.L("err.win_exe_instance"));
         if (string.IsNullOrEmpty(instance.Meta.ExecutablePath))
-            throw new EngineLaunchException("La instancia no tiene configurado ningún ejecutable.");
+            throw new EngineLaunchException(Loc.L("err.no_exe_configured"));
 
         var fullPath = instance.ExecutableFullPath;
         if (!File.Exists(fullPath))
-            throw new EngineLaunchException($"Ejecutable no encontrado: '{fullPath}'.");
+            throw new EngineLaunchException(Loc.L("err.exe_missing", fullPath));
 
         ExecutableResolver.EnsureExecutableBit(fullPath);
         try
@@ -31,13 +30,12 @@ public sealed class EngineLauncher
                 WorkingDirectory = Path.GetDirectoryName(fullPath) ?? instance.Directory,
                 UseShellExecute = false
             };
-            return Process.Start(psi) ?? throw new EngineLaunchException("No se pudo iniciar el proceso.");
+            return Process.Start(psi) ?? throw new EngineLaunchException(Loc.L("err.process_null"));
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode is 8 or 13 or 26 or 40)
         {
             throw new EngineLaunchException(
-                $"El sistema operativo se negó a ejecutar el engine ({ex.Message}). " +
-                "Puede faltarle el bit de ejecución o ser un formato incompatible.", ex);
+                Loc.L("err.os_refused", ex.Message), ex);
         }
         catch (Exception ex)
         {
@@ -48,7 +46,7 @@ public sealed class EngineLauncher
     public void OpenDirectory(string directory)
     {
         if (!Directory.Exists(directory))
-            throw new EngineLaunchException($"Carpeta no encontrada: '{directory}'.");
+            throw new EngineLaunchException(Loc.L("err.folder_missing", directory));
         Process.Start(new ProcessStartInfo("xdg-open", $"\"{directory}\"") { UseShellExecute = false });
     }
 }

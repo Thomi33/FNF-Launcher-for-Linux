@@ -7,7 +7,7 @@
 
     <Grid RowDefinitions="Auto,*,Auto" Margin="16">
         <StackPanel Grid.Row="0" Spacing="8">
-            <TextBlock Text="Nombre de la instancia:"/>
+            <TextBlock x:Name="NameLabel" Text="Nombre de la instancia:"/>
             <TextBox x:Name="NameBox" PlaceholderText="Mi instancia" />
         </StackPanel>
 

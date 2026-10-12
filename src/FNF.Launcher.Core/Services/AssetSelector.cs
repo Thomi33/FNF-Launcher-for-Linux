@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using FNF.Launcher.Models;
+using FNF.Launcher.Util;
 
 namespace FNF.Launcher.Services;
 
@@ -15,14 +16,13 @@ public static class AssetSelector
     {
         if (assets.Count == 0)
             throw new AssetSelectionException(
-                $"La última release de {engine.DisplayName} no tiene assets descargables. Reintenta más tarde o elige otro engine.");
+                Loc.L("err.no_assets", engine.DisplayName));
 
         if (engine.AssetIndexOverride is int index)
         {
             if (index < 0 || index >= assets.Count)
                 throw new AssetSelectionException(
-                    $"platformNum={index} está fuera de rango: la release tiene {assets.Count} asset(s) (índices 0–{assets.Count - 1}). " +
-                    "Usa 'assetPattern' en lugar de un índice fijo.");
+                    Loc.L("err.index_out_of_range", index, assets.Count, assets.Count - 1));
             return ToSelected(assets[index]);
         }
 
@@ -39,13 +39,13 @@ public static class AssetSelector
         }
 
         throw new AssetSelectionException(
-            $"No se encontró un asset Linux en la última release de {engine.DisplayName}. Assets disponibles: {string.Join(", ", assets.Select(a => a.Name))}");
+            Loc.L("err.no_linux_asset", engine.DisplayName, string.Join(", ", assets.Select(a => a.Name))));
     }
 
     private static SelectedAsset ToSelected(ReleaseAssetInfo asset) =>
         new(asset,
             asset.BrowserDownloadUrl is { Length: > 0 } url
                 ? url
-                : throw new AssetSelectionException($"El asset '{asset.Name}' no tiene URL de descarga."),
+                : throw new AssetSelectionException(Loc.L("err.no_download_url", asset.Name)),
             asset.Sha256Hex);
 }

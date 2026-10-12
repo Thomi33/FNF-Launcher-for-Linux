@@ -41,5 +41,6 @@ public sealed record EngineDefinition
 
     public bool IsLinuxSupported { get; init; } = true;
     public bool IsCustom { get; init; }
-    public string? Notes { get; init; }
+    /// <summary>Clave de localización (Loc) con la nota del engine (p. ej. "engine.note.kade").</summary>
+    public string? NoteKey { get; init; }
 }

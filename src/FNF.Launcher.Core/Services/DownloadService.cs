@@ -1,3 +1,5 @@
+using FNF.Launcher.Util;
+
 namespace FNF.Launcher.Services;
 
 public sealed record DownloadProgress(long BytesReceived, long? TotalBytes, float? Fraction);
@@ -64,7 +66,7 @@ public sealed class DownloadService : IDisposable
             }
         }
 
-        throw new DownloadException($"No se pudo descargar '{url}' tras {MaxAttempts} intentos.", lastError);
+        throw new DownloadException(Loc.L("err.download_failed", url, MaxAttempts), lastError);
     }
 
     public void Dispose() => _http.Dispose();

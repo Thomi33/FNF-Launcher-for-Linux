@@ -29,9 +29,7 @@ public static class InstanceName
     public static string ValidateOrThrow(string? name, string parameterName = "name")
     {
         if (!IsValid(name))
-            throw new ArgumentException(
-                $"Nombre de instancia inválido: '{name}'. Usa entre 1 y {MaxLength} caracteres; evita separadores de ruta, puntos finales y espacios al inicio/fin.",
-                parameterName);
+            throw new ArgumentException(Loc.L("err.name_invalid", name, MaxLength), parameterName);
         return name!;
     }
 }

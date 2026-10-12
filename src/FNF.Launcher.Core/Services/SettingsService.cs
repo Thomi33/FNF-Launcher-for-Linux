@@ -26,6 +26,12 @@ public sealed class SettingsService
         Save();
     }
 
+    public void SetLanguage(string language)
+    {
+        Current.Language = language;
+        Save();
+    }
+
     public void SetCustomInstancesDirectory(string? path)
     {
         Current.CustomInstancesDirectory = string.IsNullOrWhiteSpace(path) ? null : path;
