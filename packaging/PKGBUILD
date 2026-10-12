@@ -41,10 +41,11 @@ package() {
   cp -a build-output/. "$pkgdir/usr/lib/$pkgname/"
 
   # Wrapper: ejecuta el runtime del sistema (dotnet-runtime en [extra]).
-  install -Dm755 /dev/stdin "$pkgdir/usr/bin/fnf-launcher" <<EOF
+  # Heredoc COMILLADO: se copia literal, con expansión de "$@" intacta.
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/fnf-launcher" <<'WRAPPER'
 #!/usr/bin/bash
-exec dotnet /usr/lib/$pkgname/fnf-launcher.dll "\\\$@"
-EOF
+exec dotnet /usr/lib/fnf-launcher-linux/fnf-launcher.dll "$@"
+WRAPPER
 
   install -Dm644 packaging/fnf-launcher.desktop "$pkgdir/usr/share/applications/fnf-launcher.desktop"
   for size in 48 64 128 256; do
