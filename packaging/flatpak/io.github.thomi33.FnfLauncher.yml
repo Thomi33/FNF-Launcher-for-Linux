@@ -1,10 +1,11 @@
 # Manifiesto Flatpak EXPERIMENTAL — FNF Launcher Linux
 # =====================================================
-# Estado (12/10/2026): ESQUELETO SIN PROBAR. Antes de construir se necesita:
-#   1) Completar versión + sha256 del SDK oficial de .NET (módulo dotnet-sdk),
-#      verificándolos en https://dotnet.microsoft.com/download/dotnet/10.0
-#   2) Instalar flatpak-builder (está en [extra] de Arch).
-#   3) Definir el app-id definitivo (debe coincidir con el repositorio publicado).
+# Estado (20/10/2026): estructura completa pero SIN PROBAR con flatpak-builder
+# (pendiente hasta tener sesión gráfica/entorno de verificación; ver README de
+# packaging). Antes de construir hace falta:
+#   1) Instalar flatpak-builder y el runtime org.freedesktop 24.08.
+#   2) Publicar el release v0.1.1 y completar el sha256 del tarball fuente.
+#   3) Confirmar el app-id definitivo (debe coincidir con el repositorio publicado).
 #
 # NOTA DE POLÍTICA (auditoría §7.3): la función central de esta app es descargar
 # y ejecutar engines de terceros DENTRO del sandbox. Existe precedente (Prism
@@ -30,8 +31,12 @@ finish-args:
   # puede agregar: flatpak override --filesystem=~/Games
 
 modules:
-  # SDK oficial de .NET como módulo de build (patrón estándar de apps .NET
-  # en Flathub). COMPLETAR versión y sha256 antes de construir.
+  # SDK oficial de .NET 10 como módulo de build (patrón estándar de apps .NET
+  # en Flathub). Versión 10.0.402 (runtime 10.0.13) verificada en
+  # https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json
+  # Se instala en /app/lib/dotnet SOLO para compilar; el módulo de la app lo
+  # ELIMINA al final (el publish es self-contained y el SDK no debe viajar
+  # dentro del Flatpak).
   - name: dotnet-sdk
     buildsystem: simple
     build-commands:
@@ -39,8 +44,8 @@ modules:
       - cp -a dotnet-sdk/* /app/lib/dotnet/
     sources:
       - type: archive
-        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/COMPLETAR-VERSIÓN/dotnet-sdk-COMPLETAR-VERSIÓN-linux-x64.tar.gz
-        sha256: COMPLETAR-SHA256
+        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.402/dotnet-sdk-10.0.402-linux-x64.tar.gz
+        sha512: 1904a98dda2db34ba78ba3c4fb1b224455329af91c341d83547843c1839e112b04ae699ee92fa2449a8f62249196a938723078c0c60b9f65c88539d5687729c2
         dest: dotnet-sdk
 
   - name: fnf-launcher
@@ -52,17 +57,23 @@ modules:
       # Publish self-contained dentro del sandbox para no depender del runtime del host
       - dotnet publish src/FNF.Launcher.Avalonia/FNF.Launcher.Avalonia.csproj
         -c Release -r linux-x64 --self-contained true
-        -p:Version=0.1.0
+        -p:Version=0.1.1
         -o /app/lib/fnf-launcher
+      # El SDK ya no hace falta (publish self-contained): no debe quedar en el paquete.
+      - rm -rf /app/lib/dotnet
       - |
         printf '%s\n' '#!/bin/bash' 'exec /app/lib/fnf-launcher/fnf-launcher "$@"' > /app/bin/fnf-launcher
       - chmod +x /app/bin/fnf-launcher
       - install -Dm644 packaging/fnf-launcher.desktop /app/share/applications/io.github.thomi33.FnfLauncher.desktop
       - sed -i 's/^Icon=fnf-launcher$/Icon=io.github.thomi33.FnfLauncher/' /app/share/applications/io.github.thomi33.FnfLauncher.desktop
-      - sed -i 's/^Exec=fnf-launcher$/Exec=fnf-launcher/' /app/share/applications/io.github.thomi33.FnfLauncher.desktop
       - install -Dm644 packaging/icons/256.png /app/share/icons/hicolor/256x256/apps/io.github.thomi33.FnfLauncher.png
+      # Avisos de licencia dentro del paquete (MIT + MPL-2.0 + NOTICE).
+      - install -Dm644 LICENSE /app/share/licenses/fnf-launcher/LICENSE
+      - install -Dm644 packaging/MPL-2.0-LICENSE.txt /app/share/licenses/fnf-launcher/MPL-2.0-LICENSE.txt
+      - install -Dm644 NOTICE.md /app/share/licenses/fnf-launcher/NOTICE.md
     sources:
       - type: archive
-        # Tarball del release cuando el repositorio se publique.
-        url: https://github.com/Thomi33/fnf-launcher-linux/releases/download/v0.1.0/fnf-launcher-linux-v0.1.0-source.tar.gz
+        # Tarball del release v0.1.1 — completar el sha256 al publicar el release
+        # (el tarball se genera con packaging/make-source-tarball.sh v0.1.1).
+        url: https://github.com/Thomi33/fnf-launcher-linux/releases/download/v0.1.1/fnf-launcher-linux-v0.1.1-source.tar.gz
         sha256: COMPLETAR-SHA256

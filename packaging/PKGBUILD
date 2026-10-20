@@ -1,21 +1,25 @@
 # Maintainer: Thomi <thomasdavila2009@gmail.com>
 #
-# PKGBUILD de fnf-launcher-linux (AUR) — port nativo a Linux del FNF Launcher.
-# PUBLICACIÓN PENDIENTE: no publicar este paquete hasta que el autor original
-# autorice el port (ver NOTICE.md del repositorio).
+# PKGBUILD de fnf-launcher-linux (AUR) — port nativo a Linux del FNF Launcher
+# de itsoutchy (https://github.com/itsoutchy-projects/FNF-Launcher).
+#
+# Licencias: código propio bajo MIT; el artwork reutilizado del original se
+# distribuye bajo MPL-2.0 (ver NOTICE.md del repositorio). El autor original
+# autorizó el port y la reutilización del artwork el 20/10/2026 (issue #11).
 #
 # Al taggear v$pkgver en GitHub:
-#   1) publicar $pkgname-v$pkgver-source.tar.gz junto al release (git archive),
+#   1) generar el tarball fuente con packaging/make-source-tarball.sh v$pkgver
+#      (usa `git archive` sobre el tag) y publicarlo junto al release,
 #   2) regenerar sha256sums con `makepkg -g` o `updpkgsums`,
 #   3) recién entonces subir a AUR.
 
 pkgname=fnf-launcher-linux
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Launcher de engines de Friday Night Funkin': instancias, descargas y ejecución nativa en Linux (sin Wine)"
 arch=('x86_64')
 url='https://github.com/Thomi33/fnf-launcher-linux'
-license=('MIT')
+license=('MIT' 'MPL-2.0')
 depends=('dotnet-runtime')
 makedepends=('dotnet-sdk')
 options=('!strip')
@@ -52,6 +56,9 @@ WRAPPER
     install -Dm644 "packaging/icons/$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/fnf-launcher.png"
   done
 
+  # Avisos de licencia: MIT (código propio), MPL-2.0 (artwork reutilizado,
+  # texto fiel del original) y NOTICE.md (atribución y trazabilidad).
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 packaging/MPL-2.0-LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/MPL-2.0-LICENSE.txt"
   install -Dm644 NOTICE.md "$pkgdir/usr/share/licenses/$pkgname/NOTICE.md"
 }

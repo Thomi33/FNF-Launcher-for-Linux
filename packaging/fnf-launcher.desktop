@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=FNF Launcher
-GenericName=Launcher de Friday Night Funkin'
-Comment=Gestiona instancias y descarga engines de Friday Night Funkin' — port nativo a Linux, sin Wine
-Comment[en]=Manage instances and download Friday Night Funkin' engines — native Linux port, no Wine
+GenericName=Friday Night Funkin' Launcher
+GenericName[es]=Launcher de Friday Night Funkin'
+Comment=Manage instances and download Friday Night Funkin' engines — native Linux port, no Wine
+Comment[es]=Gestiona instancias y descarga engines de Friday Night Funkin' — port nativo a Linux, sin Wine
 Exec=fnf-launcher
 Icon=fnf-launcher
 Terminal=false

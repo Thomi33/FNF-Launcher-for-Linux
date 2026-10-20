@@ -1,24 +1,35 @@
 # Packaging — FNF Launcher Linux
 
-Estado de los formatos objetivo (auditoría §7). **Nada se publica hasta que el
-autor original del FNF Launcher autorice el port** (ver `../NOTICE.md`).
+Estado de los formatos objetivo (auditorías §7). El autor original del FNF
+Launcher **autorizó el port y la reutilización del artwork** el 20/10/2026
+(ver `../NOTICE.md`): los recursos MPL-2.0 reutilizados viajan con sus avisos
+en todos los formatos.
 
 | Formato | Script / archivo | Estado |
 |---|---|---|
-| `.tar.gz` portable | `make-tarball.sh` | ✅ Generado y smoke-testeado (ver abajo) |
-| AppImage | `make-appimage.sh` | ✅ Generado y smoke-testeado (ver abajo) |
+| `.tar.gz` portable | `make-tarball.sh` | ✅ Generado e inspeccionado (incluye MIT + MPL-2.0 + NOTICE) |
+| AppImage | `make-appimage.sh` | ✅ Generado e inspeccionado (licencias en `usr/share/doc/`); prueba en escritorio pendiente |
 | AUR | `PKGBUILD` | ✅ `build()`+`package()` verificados con makepkg local (tarball local); `source`/`sha256sums` apuntan al release futuro de GitHub y **deben regenerarse al publicar** |
-| Flatpak | `flatpak/io.github.thomi33.FnfLauncher.yml` | ⏳ Esqueleto experimental **sin probar**; faltan versión+hash del SDK de .NET y decisión de app-id; sujeto a revisión de política de Flathub (ejecuta engines descargados dentro del sandbox) |
+| Tarball fuente | `make-source-tarball.sh` | ✅ Genera el tarball del release con `git archive` (ref commiteado) |
+| Flatpak | `flatpak/io.github.thomi33.FnfLauncher.yml` | ⏳ Completo pero **sin probar** con flatpak-builder (falta el sha256 del tarball fuente, que existe recién al publicar el release); sujeto a revisión de política de Flathub (ejecuta engines descargados dentro del sandbox) |
 
 ## Uso
 
 ```zsh
 cd packaging
-./publish.sh            # publish self-contained común (dist/publish-linux-x64)
-./make-tarball.sh       # dist/fnf-launcher-linux-<ver>-linux-x64.tar.gz
-./make-appimage.sh      # dist/fnf-launcher-linux-<ver>-x86_64.AppImage (requiere appimagetool)
-makepkg -f              # probar el PKGBUILD (requiere dotnet-sdk)
+./publish.sh                  # publish self-contained común (dist/publish-linux-x64)
+./make-tarball.sh             # dist/fnf-launcher-linux-<ver>-linux-x64.tar.gz
+./make-appimage.sh            # dist/fnf-launcher-linux-<ver>-x86_64.AppImage (requiere appimagetool)
+./make-source-tarball.sh v0.1.1   # dist/fnf-launcher-linux-v0.1.1-source.tar.gz (git archive)
+./regenerate-icons.sh         # regenera icons/ desde el artwork original (verifica sha256)
+makepkg -f                    # probar el PKGBUILD (requiere dotnet-sdk)
 ```
+
+## Versionado
+
+La versión vive en `src/FNF.Launcher.Avalonia/FNF.Launcher.Avalonia.csproj`
+(`<Version>`); los scripts la toman como default y el PKGBUILD la fija con
+`-p:Version="$pkgver"` al construir.
 
 ## Notas de compatibilidad
 
@@ -29,5 +40,8 @@ makepkg -f              # probar el PKGBUILD (requiere dotnet-sdk)
   `--appimage-extract-and-run`.
 - **PKGBUILD** es *framework-dependent*: usa `dotnet-runtime` de `[extra]`
   (convención Arch), no incrusta el runtime.
+- **Licencias en los paquetes**: MIT (código propio), MPL-2.0 (artwork
+  reutilizado del original, texto fiel en `MPL-2.0-LICENSE.txt`) y `NOTICE.md`
+  (atribución y trazabilidad de archivos modificados). Ver `../NOTICE.md`.
 - Los datos del usuario siempre viven en XDG (`~/.local/share/fnf-launcher/`),
   independientemente del formato de instalación.

@@ -10,3 +10,5 @@ TestResults/
 *.log
 *.tmp
 dist/
+# Tarballs fuente generados con packaging/make-source-tarball.sh (van al release, no al repo)
+fnf-launcher-linux-v*-source.tar.gz
