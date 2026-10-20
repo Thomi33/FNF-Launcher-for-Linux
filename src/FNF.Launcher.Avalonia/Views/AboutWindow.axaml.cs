@@ -11,7 +11,7 @@ public partial class AboutWindow : Window
     {
         InitializeComponent();
         Title = Loc.L("about.title");
-        var version = typeof(AboutWindow).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
+        var version = typeof(AboutWindow).Assembly.GetName().Version?.ToString(3) ?? "0.1.1";
         AboutText.Text = Loc.L("about.text", version);
     }
 

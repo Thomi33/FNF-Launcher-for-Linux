@@ -184,11 +184,19 @@ public class InstanceServiceTests : IDisposable
     [Fact]
     public async Task DirectUrlEngine_ResolvesWithoutNetwork()
     {
-        // Codename usa nightly.link (DirectUrl): resolver el release no debe tocar la red.
-        var engine = BuiltInEngines.All.First(e => e.Id == "codename");
+        // Los engines custom de tipo DirectUrl se resuelven sin tocar la red.
+        // (Los built-in como Codename hoy usan GitHub Releases; DirectUrl queda
+        // para engines custom, p. ej. un nightly.link propio.)
+        var engine = BuiltInEngines.All.First(e => e.Id == "psych") with
+        {
+            SourceKind = EngineSourceKind.DirectUrl,
+            DirectArtifactUrl = "https://example.org/builds/MiEngine-Linux.zip"
+        };
         using var releases = new GitHubReleaseService();
         var release = await releases.GetLinuxReleaseAsync(engine);
 
-        Assert.Contains("nightly.link/CodenameCrew/CodenameEngine/workflows/linux", release.SelectedAsset.DownloadUrl);
+        Assert.Equal("MiEngine-Linux.zip", release.SelectedAsset.Asset.Name);
+        Assert.Equal("https://example.org/builds/MiEngine-Linux.zip", release.SelectedAsset.DownloadUrl);
+        Assert.Null(release.SelectedAsset.ExpectedSha256);
     }
 }
