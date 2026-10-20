@@ -4,10 +4,13 @@ Port nativo a Linux (Arch primero) de [FNF Launcher](https://github.com/itsoutch
 de itsoutchy: gestor de instancias y descargador de engines de *Friday Night Funkin'*
 — **sin Wine**, ejecutando los builds Linux nativos de cada engine.
 
-> **Estado: privado, pendiente de licencia.**
-> El proyecto original no tiene licencia y pedimos autorización al autor:
-> https://github.com/itsoutchy-projects/FNF-Launcher/issues/11
-> Este repositorio no debe publicarse hasta tener respuesta. Ver `NOTICE.md`.
+> **Estado: autorizado para publicarse.** El autor original otorgó permiso
+> explícito para este port y para reutilizar su artwork
+> ([issue #11, comentario del 20/10/2026](https://github.com/itsoutchy-projects/FNF-Launcher/issues/11#issuecomment-6294814322)).
+> El código propio está bajo MIT; el artwork reutilizado del original se
+> distribuye bajo **MPL-2.0** con sus avisos (ver `NOTICE.md`).
+> El proyecto original ahora se licencia bajo **MPL-2.0**; este port no
+> incluye archivos fuente de él, por eso mantiene licencia MIT propia.
 
 ## Qué hace
 
@@ -28,8 +31,8 @@ de itsoutchy: gestor de instancias y descargador de engines de *Friday Night Fun
 - **Engines custom**: archivos `key=value` en `~/.config/fnf-launcher/engines/`
   (compatible con el formato original + campo nuevo `assetPattern`, más robusto
   que `platformNum`).
-- Engines sin build Linux (Kade, FPS Plus, Denpa) aparecen deshabilitados con
-  explicación.
+- Engines sin descarga posible (Kade, FPS Plus, Denpa, y el juego base Funkin
+  cuya release no trae assets) aparecen deshabilitados con explicación.
 
 ## Arquitectura
 
@@ -73,7 +76,7 @@ instancías legacy se migran automáticamente.
 - [x] UI Avalonia (lista, nueva instancia, progreso, ajustes, about)
 - [x] Tests xUnit del Core
 - [x] Empaquetado: `.tar.gz`, AUR (`PKGBUILD`), AppImage, Flatpak experimental
-- [ ] Publicación (bloqueada hasta la licencia del autor original)
+- [ ] Publicación (autorizada por el autor original el 20/10/2026; ver `NOTICE.md`)
 
 ## English (summary)
 
@@ -84,5 +87,10 @@ each engine straight from GitHub — with sha256 verification, safe extraction
 and no fragile asset indices. Built with C#/.NET 10 + Avalonia. The UI and all
 core messages are available in **Spanish and English** (Settings → Language).
 
-This repository is private until the original author approves the port
-(see `NOTICE.md`). Own code is under the MIT license.
+The original author granted explicit permission for this port and for
+reusing the artwork ([issue #11, Oct 20, 2026
+comment](https://github.com/itsoutchy-projects/FNF-Launcher/issues/11#issuecomment-6294814322)).
+The original project is now licensed under **MPL-2.0**; this port contains no
+source files from it, so its own code stays under the MIT license, while the
+reused artwork is distributed under MPL-2.0 with the required notices (see
+`NOTICE.md`).
