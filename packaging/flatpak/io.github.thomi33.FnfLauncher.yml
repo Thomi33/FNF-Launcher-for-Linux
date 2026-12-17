@@ -4,7 +4,7 @@
 # (pendiente hasta tener sesión gráfica/entorno de verificación; ver README de
 # packaging). Antes de construir hace falta:
 #   1) Instalar flatpak-builder y el runtime org.freedesktop 24.08.
-#   2) Publicar el release v0.1.1 y completar el sha256 del tarball fuente.
+#   2) En cada versión nueva, actualizar la url y el sha256 del tarball fuente.
 #   3) Confirmar el app-id definitivo (debe coincidir con el repositorio publicado).
 #
 # NOTA DE POLÍTICA (auditoría §7.3): la función central de esta app es descargar
@@ -73,7 +73,7 @@ modules:
       - install -Dm644 NOTICE.md /app/share/licenses/fnf-launcher/NOTICE.md
     sources:
       - type: archive
-        # Tarball del release v0.1.1 — completar el sha256 al publicar el release
+        # Tarball del release v0.1.1 — actualizar url y sha256 en cada versión
         # (el tarball se genera con packaging/make-source-tarball.sh v0.1.1).
         url: https://github.com/Thomi33/FNF-Launcher-for-Linux/releases/download/v0.1.1/fnf-launcher-linux-v0.1.1-source.tar.gz
-        sha256: COMPLETAR-SHA256
+        sha256: 53bb03e2146f1ecd08519a9b878eaf1ee135dd0d702af5e858772697588792b2

@@ -26,9 +26,8 @@ depends=('dotnet-runtime' 'vlc-plugin-ffmpeg')
 makedepends=('dotnet-sdk')
 options=('!strip')
 source=("$pkgname-v$pkgver-source.tar.gz::https://github.com/Thomi33/FNF-Launcher-for-Linux/releases/download/v$pkgver/$pkgname-v$pkgver-source.tar.gz")
-# REEMPLAZAR tras publicar el tarball del release (makepkg -g). El valor actual
-# es inválido a propósito para que el paquete no se construya con sums falsas.
-sha256sums=('REEMPLAZAR-AL-PUBLICAR-EL-RELEASE')
+# Tarball fuente del release v0.1.1. Regenerar con `updpkgsums` en cada versión.
+sha256sums=('53bb03e2146f1ecd08519a9b878eaf1ee135dd0d702af5e858772697588792b2')
 
 build() {
   cd "$srcdir/$pkgname-v$pkgver"
