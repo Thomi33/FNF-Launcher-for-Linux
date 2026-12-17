@@ -18,12 +18,14 @@ pkgver=0.1.1
 pkgrel=1
 pkgdesc="Launcher de engines de Friday Night Funkin': instancias, descargas y ejecución nativa en Linux (sin Wine)"
 arch=('x86_64')
-url='https://github.com/Thomi33/fnf-launcher-linux'
+url='https://github.com/Thomi33/FNF-Launcher-for-Linux'
 license=('MIT' 'MPL-2.0')
-depends=('dotnet-runtime')
+# vlc-plugin-ffmpeg: los engines usan el libVLC del sistema; sin él los videos de
+# los mods se ven en negro. Como dependencia, además, no queda huérfano.
+depends=('dotnet-runtime' 'vlc-plugin-ffmpeg')
 makedepends=('dotnet-sdk')
 options=('!strip')
-source=("$pkgname-v$pkgver-source.tar.gz::https://github.com/Thomi33/$pkgname/releases/download/v$pkgver/$pkgname-v$pkgver-source.tar.gz")
+source=("$pkgname-v$pkgver-source.tar.gz::https://github.com/Thomi33/FNF-Launcher-for-Linux/releases/download/v$pkgver/$pkgname-v$pkgver-source.tar.gz")
 # REEMPLAZAR tras publicar el tarball del release (makepkg -g). El valor actual
 # es inválido a propósito para que el paquete no se construya con sums falsas.
 sha256sums=('REEMPLAZAR-AL-PUBLICAR-EL-RELEASE')

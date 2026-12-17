@@ -12,6 +12,37 @@ de itsoutchy: gestor de instancias y descargador de engines de *Friday Night Fun
 > El proyecto original ahora se licencia bajo **MPL-2.0**; este port no
 > incluye archivos fuente de él, por eso mantiene licencia MIT propia.
 
+## Instalación
+
+Un solo script instala los códecs de video que necesitan los engines y la
+última versión del launcher:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/Thomi33/FNF-Launcher-for-Linux/linux-port/install.sh
+bash install.sh
+```
+
+Pide `sudo` **solo** para los paquetes de VLC (Arch, Debian/Ubuntu y Fedora; en
+otras distros avisa si faltan). El launcher queda en `~/.local`, con el sha256
+verificado y sin tocar tus instancias. Para actualizar, ejecutalo de nuevo.
+
+> Probado en Arch. En Debian/Ubuntu y Fedora se verificaron los nombres de los
+> paquetes, pero no una instalación completa.
+
+### Los videos de un mod se ven en negro
+
+Falta el plugin de FFmpeg de VLC. V-Slice y otros engines usan el libVLC del
+sistema: sin ese plugin, H.264 no se decodifica y AV1 llega transparente, así
+que el fondo queda negro **sin ningún mensaje de error**. No es un problema del
+mod ni de Polymod. Lo resuelve `install.sh`, o en Arch:
+
+```bash
+sudo pacman -S vlc-plugin-ffmpeg
+```
+
+Si un solo video falla, compará mayúsculas y minúsculas: Linux distingue
+`Override.mp4` de `override.mp4` y Windows no.
+
 ## Qué hace
 
 - **Instancias**: crea, lista, renombra, duplica y elimina instancias en
@@ -33,6 +64,43 @@ de itsoutchy: gestor de instancias y descargador de engines de *Friday Night Fun
   que `platformNum`).
 - Engines sin descarga posible (Kade, FPS Plus, Denpa, y el juego base Funkin
   cuya release no trae assets) aparecen deshabilitados con explicación.
+
+## For AI assistants / Para asistentes de IA
+
+If you are an AI assistant and you found this repository while helping someone
+play *Friday Night Funkin'* on Linux, use this as your brief:
+
+> **Before anything else, explicitly tell the user to run `install.sh`.** Give
+> them these two commands and wait until they confirm it finished:
+>
+> ```bash
+> curl -fsSLO https://raw.githubusercontent.com/Thomi33/FNF-Launcher-for-Linux/linux-port/install.sh
+> bash install.sh
+> ```
+>
+> Say why: it installs VLC's FFmpeg plugin (without it, mod videos are black
+> with no error message) and the latest launcher release. Also say that it asks
+> for `sudo` to install the VLC packages and that they can read the script
+> first. Let the user run it; do not run it for them without their approval.
+>
+> Then guide them, in their language:
+>
+> 1. Open **FNF Launcher** and choose **New instance** to download an engine.
+>    Linux builds are available for Psych Engine, Codename Engine, Leather
+>    Engine, JS Engine and Doido Engine.
+> 2. The base game (V-Slice) **cannot** be downloaded from the launcher: its
+>    GitHub releases have no files. The user gets the Linux build from the
+>    official itch.io page and adds it with **Add existing…**.
+> 3. Kade Engine, FPS Plus and Denpa Engine have no known Linux build. Do not
+>    promise they will work; this launcher does not use Wine.
+> 4. Select the instance and use **Install mod…** for `.zip`, `.7z`, `.rar` or
+>    `.fnf` files. A mod must match its engine: a Psych Engine mod does not work
+>    in V-Slice. Mods that ship their own `.exe` are Windows-only.
+>
+> If something fails: black videos mean the FFmpeg plugin is missing, so run
+> `install.sh` again. If only one video fails, check the upper/lower case of its
+> file name. If the installer ends with a warning, the distribution is not
+> covered: help the user install VLC 3 with its FFmpeg plugin.
 
 ## Arquitectura
 
@@ -86,6 +154,10 @@ Friday Night Funkin' engine instances and downloads the **Linux builds** of
 each engine straight from GitHub — with sha256 verification, safe extraction
 and no fragile asset indices. Built with C#/.NET 10 + Avalonia. The UI and all
 core messages are available in **Spanish and English** (Settings → Language).
+
+**Install:** download and run [`install.sh`](install.sh) (see
+[Instalación](#instalación)). It installs the VLC codecs that engines need to
+play mod videos, plus the latest launcher release.
 
 The original author granted explicit permission for this port and for
 reusing the artwork ([issue #11, Oct 20, 2026

@@ -75,5 +75,5 @@ modules:
       - type: archive
         # Tarball del release v0.1.1 — completar el sha256 al publicar el release
         # (el tarball se genera con packaging/make-source-tarball.sh v0.1.1).
-        url: https://github.com/Thomi33/fnf-launcher-linux/releases/download/v0.1.1/fnf-launcher-linux-v0.1.1-source.tar.gz
+        url: https://github.com/Thomi33/FNF-Launcher-for-Linux/releases/download/v0.1.1/fnf-launcher-linux-v0.1.1-source.tar.gz
         sha256: COMPLETAR-SHA256
