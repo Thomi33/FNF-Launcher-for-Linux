@@ -11,7 +11,7 @@ en todos los formatos.
 | AppImage | `make-appimage.sh` | ✅ Generado e inspeccionado (licencias en `usr/share/doc/`); prueba en escritorio pendiente |
 | AUR | `PKGBUILD` | ✅ `build()`+`package()` verificados con makepkg local (tarball local); `source`/`sha256sums` apuntan al release v0.1.1 de GitHub; **regenerarlos en cada versión** (`updpkgsums`) |
 | Tarball fuente | `make-source-tarball.sh` | ✅ Genera el tarball del release con `git archive` (ref commiteado) |
-| Flatpak | `flatpak/io.github.thomi33.FnfLauncher.yml` | ⏳ Completo pero **sin probar** con flatpak-builder (`url`/`sha256` apuntan al release v0.1.1; actualizarlos en cada versión); sujeto a revisión de política de Flathub (ejecuta engines descargados dentro del sandbox) |
+| Flatpak | `flatpak/io.github.thomi33.FnfLauncher.yml` | ⚠️ Compila y abre (flatpak-builder 1.4.12, runtime 26.08). **Sin libVLC en el sandbox**: V-Slice no arranca y los videos de mods no se ven. Para Flathub falta además generar las fuentes NuGet (hoy compila con red). `url`/`sha256` apuntan al release v0.1.1 |
 
 ## Uso
 

@@ -1,9 +1,10 @@
 # Manifiesto Flatpak EXPERIMENTAL — FNF Launcher Linux
 # =====================================================
-# Estado (20/10/2026): estructura completa pero SIN PROBAR con flatpak-builder
-# (pendiente hasta tener sesión gráfica/entorno de verificación; ver README de
-# packaging). Antes de construir hace falta:
-#   1) Instalar flatpak-builder y el runtime org.freedesktop 24.08.
+# Estado (20/12/2026): compila con flatpak-builder 1.4.12 y el launcher abre.
+# LIMITACIÓN: el runtime no trae libVLC. Los engines que lo usan (V-Slice, el
+# juego base) no arrancan dentro del sandbox, y los videos de mods no se ven.
+# Para eso hay que sumar VLC 3 como módulo. Antes de construir hace falta:
+#   1) Instalar flatpak-builder y org.freedesktop.Sdk//26.08.
 #   2) En cada versión nueva, actualizar la url y el sha256 del tarball fuente.
 #   3) Confirmar el app-id definitivo (debe coincidir con el repositorio publicado).
 #
@@ -15,7 +16,7 @@
 
 app-id: io.github.thomi33.FnfLauncher
 runtime: org.freedesktop.Platform
-runtime-version: "24.08"
+runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
 command: fnf-launcher
 
@@ -50,10 +51,17 @@ modules:
 
   - name: fnf-launcher
     buildsystem: simple
+    # dotnet publish baja los paquetes NuGet. Flathub no permite red al compilar:
+    # para publicar ahí hay que generar las fuentes NuGet (flatpak-dotnet-generator).
+    build-options:
+      build-args:
+        - --share=network
+      # Cada build-command corre en su propio shell: un `export` no llega al siguiente.
+      append-path: /app/lib/dotnet
+      env:
+        DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+        DOTNET_NOLOGO: "1"
     build-commands:
-      - export PATH=/app/lib/dotnet:$PATH
-      - export DOTNET_CLI_TELEMETRY_OPTOUT=1
-      - export DOTNET_NOLOGO=1
       # Publish self-contained dentro del sandbox para no depender del runtime del host
       - dotnet publish src/FNF.Launcher.Avalonia/FNF.Launcher.Avalonia.csproj
         -c Release -r linux-x64 --self-contained true
@@ -61,6 +69,7 @@ modules:
         -o /app/lib/fnf-launcher
       # El SDK ya no hace falta (publish self-contained): no debe quedar en el paquete.
       - rm -rf /app/lib/dotnet
+      - mkdir -p /app/bin
       - |
         printf '%s\n' '#!/bin/bash' 'exec /app/lib/fnf-launcher/fnf-launcher "$@"' > /app/bin/fnf-launcher
       - chmod +x /app/bin/fnf-launcher
